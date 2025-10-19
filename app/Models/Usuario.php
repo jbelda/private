@@ -5,9 +5,9 @@ namespace App\Models;
 use Jenssegers\Mongodb\Eloquent\Model;
 use Jenssegers\Mongodb\Relations\HasMany;
 use Tymon\JWTAuth\Contracts\JWTSubject;
-use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable;
 
-class Usuario extends Model implements JWTSubject
+class Usuario extends Model implements Authenticatable, JWTSubject
 {
     protected $connection = 'mongodb';
     protected $collection = 'usuarios';
@@ -53,6 +53,30 @@ class Usuario extends Model implements JWTSubject
     public function getAuthIdentifier()
     {
         return $this->getKey();
+    }
+
+    /**
+     * Get the "remember me" token value.
+     */
+    public function getRememberToken()
+    {
+        return $this->{$this->getRememberTokenName()};
+    }
+
+    /**
+     * Set the "remember me" token value.
+     */
+    public function setRememberToken($value)
+    {
+        $this->{$this->getRememberTokenName()} = $value;
+    }
+
+    /**
+     * Get the column name for the "remember me" token.
+     */
+    public function getRememberTokenName()
+    {
+        return 'remember_token';
     }
 
     /**

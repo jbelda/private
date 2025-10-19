@@ -91,23 +91,23 @@
             <li><strong>WalletService</strong> - Lógica de billeteras</li>
         </ul>
         
-        <h2>📚 Documentación:</h2>
+        <h2>📚 API Endpoints:</h2>
         <div class="endpoint">
-            <div class="method">GET</div>
-            <div class="url">/swagger.html</div>
-            <div>Documentación interactiva con Swagger UI</div>
+            <div class="method">POST</div>
+            <div class="url">/api/auth/login</div>
+            <div>Iniciar sesión</div>
+        </div>
+        
+        <div class="endpoint">
+            <div class="method">POST</div>
+            <div class="url">/api/auth/register</div>
+            <div>Registrar usuario</div>
         </div>
         
         <div class="endpoint">
             <div class="method">GET</div>
-            <div class="url">/swagger.json</div>
-            <div>Especificación OpenAPI en formato JSON</div>
-        </div>
-        
-        <div style="text-align: center; margin-top: 30px;">
-            <a href="/swagger.html" style="background: #007bff; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
-                📖 Ver Documentación Swagger
-            </a>
+            <div class="url">/api/usuarios/saldo</div>
+            <div>Obtener saldo (requiere autenticación)</div>
         </div>
     </div>
 </body>

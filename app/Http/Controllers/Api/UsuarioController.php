@@ -17,36 +17,7 @@ class UsuarioController extends Controller
     }
 
     /**
-     * @OA\Get(
-     *     path="/api/usuarios",
-     *     summary="Obtener todos los usuarios",
-     *     tags={"Usuarios"},
-     *     @OA\Parameter(
-     *         name="email",
-     *         in="query",
-     *         description="Filtrar por email",
-     *         required=false,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\Parameter(
-     *         name="documento",
-     *         in="query",
-     *         description="Filtrar por documento",
-     *         required=false,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\Parameter(
-     *         name="nombre",
-     *         in="query",
-     *         description="Filtrar por nombre",
-     *         required=false,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Lista de usuarios obtenida exitosamente"
-     *     )
-     * )
+     * Obtener todos los usuarios
      */
     public function index(Request $request): JsonResponse
     {
@@ -57,26 +28,7 @@ class UsuarioController extends Controller
     }
 
     /**
-     * @OA\Get(
-     *     path="/api/usuarios/{id}",
-     *     summary="Obtener usuario por ID",
-     *     tags={"Usuarios"},
-     *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         description="ID del usuario",
-     *         required=true,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Usuario obtenido exitosamente"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Usuario no encontrado"
-     *     )
-     * )
+     * Obtener usuario por ID
      */
     public function show(string $id): JsonResponse
     {
@@ -86,31 +38,7 @@ class UsuarioController extends Controller
     }
 
     /**
-     * @OA\Post(
-     *     path="/api/usuarios",
-     *     summary="Crear nuevo usuario",
-     *     tags={"Usuarios"},
-     *     @OA\RequestBody(
-     *         required=true,
-     *         @OA\JsonContent(
-     *             required={"primer_nombre","apellido","documento_identificacion","email","telefono","password"},
-     *             @OA\Property(property="primer_nombre", type="string", example="Juan"),
-     *             @OA\Property(property="apellido", type="string", example="Pérez"),
-     *             @OA\Property(property="documento_identificacion", type="string", example="12345678"),
-     *             @OA\Property(property="email", type="string", format="email", example="juan@example.com"),
-     *             @OA\Property(property="telefono", type="string", example="+573001234567"),
-     *             @OA\Property(property="password", type="string", format="password", example="password123")
-     *         )
-     *     ),
-     *     @OA\Response(
-     *         response=201,
-     *         description="Usuario creado exitosamente"
-     *     ),
-     *     @OA\Response(
-     *         response=400,
-     *         description="Error de validación"
-     *     )
-     * )
+     * Crear nuevo usuario
      */
     public function store(Request $request): JsonResponse
     {
@@ -120,37 +48,7 @@ class UsuarioController extends Controller
     }
 
     /**
-     * @OA\Put(
-     *     path="/api/usuarios/{id}",
-     *     summary="Actualizar usuario",
-     *     tags={"Usuarios"},
-     *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         description="ID del usuario",
-     *         required=true,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\RequestBody(
-     *         required=true,
-     *         @OA\JsonContent(
-     *             @OA\Property(property="primer_nombre", type="string", example="Juan"),
-     *             @OA\Property(property="apellido", type="string", example="Pérez"),
-     *             @OA\Property(property="documento_identificacion", type="string", example="12345678"),
-     *             @OA\Property(property="email", type="string", format="email", example="juan@example.com"),
-     *             @OA\Property(property="telefono", type="string", example="+573001234567"),
-     *             @OA\Property(property="password", type="string", format="password", example="newpassword123")
-     *         )
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Usuario actualizado exitosamente"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Usuario no encontrado"
-     *     )
-     * )
+     * Actualizar usuario
      */
     public function update(Request $request, string $id): JsonResponse
     {
@@ -160,26 +58,7 @@ class UsuarioController extends Controller
     }
 
     /**
-     * @OA\Delete(
-     *     path="/api/usuarios/{id}",
-     *     summary="Eliminar usuario",
-     *     tags={"Usuarios"},
-     *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         description="ID del usuario",
-     *         required=true,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Usuario eliminado exitosamente"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="Usuario no encontrado"
-     *     )
-     * )
+     * Eliminar usuario
      */
     public function destroy(string $id): JsonResponse
     {
@@ -189,27 +68,148 @@ class UsuarioController extends Controller
     }
 
     /**
-     * @OA\Get(
-     *     path="/api/usuarios/search/{search}",
-     *     summary="Buscar usuarios",
-     *     tags={"Usuarios"},
-     *     @OA\Parameter(
-     *         name="search",
-     *         in="path",
-     *         description="Término de búsqueda",
-     *         required=true,
-     *         @OA\Schema(type="string")
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Búsqueda completada"
-     *     )
-     * )
+     * Buscar usuarios
      */
     public function search(string $search): JsonResponse
     {
         $result = $this->usuarioService->search($search);
 
         return response()->json($result, $result['success'] ? 200 : 400);
+    }
+
+    /**
+     * Realizar recarga con objeto Recarga
+     */
+    public function recarga(Request $request): JsonResponse
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'documento' => 'required|string',
+            'telefono' => 'required|string',
+            'monto' => 'required|numeric|min:0.01'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Datos de validación incorrectos',
+                'errors' => $validator->errors()
+            ], 400);
+        }
+
+        $result = $this->usuarioService->reloadWallet(
+            $request->documento,
+            $request->telefono,
+            $request->monto
+        );
+
+        return response()->json($result, $result['success'] ? 200 : 400);
+    }
+
+    /**
+     * Generar token de pago y enviarlo por correo
+     */
+    public function pagar(Request $request): JsonResponse
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'monto' => 'required|numeric|min:0.01'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Datos de validación incorrectos',
+                'errors' => $validator->errors()
+            ], 400);
+        }
+
+        $result = $this->usuarioService->pagar($request->monto);
+
+        if ($result['success']) {
+            // Crear la cookie con el monto
+            $cookie = cookie('pago_monto', $request->monto, 10); // 10 minutos
+            return response()->json($result, 200)->cookie($cookie);
+        }
+
+        return response()->json($result, 400);
+    }
+
+    /**
+     * Confirmar pago con código de verificación
+     */
+    public function confirmarPago(Request $request): JsonResponse
+    {
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'codigo' => 'required|string|size:6'
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Datos de validación incorrectos',
+                'errors' => $validator->errors()
+            ], 400);
+        }
+
+        $result = $this->usuarioService->confirmarPago($request->codigo);
+
+        if ($result['success']) {
+            // Eliminar la cookie después del pago exitoso
+            $cookie = cookie()->forget('pago_monto');
+            return response()->json($result, 200)->cookie($cookie);
+        }
+
+        return response()->json($result, 400);
+    }
+
+    /**
+     * Obtener saldo del usuario autenticado
+     */
+    public function getSaldo(): JsonResponse
+    {
+        try {
+            $user = auth('api')->user();
+            
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Usuario no autenticado'
+                ], 401);
+            }
+            
+            $walletPrincipal = $user->walletPrincipal();
+            
+            if (!$walletPrincipal) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El usuario no tiene un wallet activo'
+                ], 404);
+            }
+            
+            return response()->json([
+                'success' => true,
+                'message' => 'Saldo obtenido exitosamente',
+                'data' => [
+                    'usuario' => [
+                        'id' => $user->id,
+                        'nombre' => $user->primer_nombre . ' ' . $user->apellido,
+                        'documento' => $user->documento_identificacion,
+                        'telefono' => $user->telefono
+                    ],
+                    'wallet' => [
+                        'id' => $walletPrincipal->id,
+                        'saldo' => $walletPrincipal->saldo,
+                        'moneda' => $walletPrincipal->moneda,
+                        'estado' => $walletPrincipal->estado
+                    ]
+                ]
+            ]);
+            
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al obtener saldo',
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }

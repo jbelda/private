@@ -94,8 +94,7 @@ class AuthService
                 ];
             }
             
-            // Encriptar contraseña
-            $data['password'] = Hash::make($data['password']);
+            // No encriptar aquí, el mutator del modelo lo hará
             
             // Crear usuario
             $usuario = Usuario::create($data);
