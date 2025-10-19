@@ -1,0 +1,494 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Laravel MongoDB API",
+    "description": "API REST con autenticación JWT, gestión de usuarios y billeteras usando Laravel y MongoDB",
+    "version": "1.0.0",
+    "contact": {
+      "name": "API Support",
+      "email": "support@example.com"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000/api",
+      "description": "Servidor de desarrollo"
+    }
+  ],
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Iniciar sesión",
+        "description": "Autentica un usuario y devuelve un token JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "usuario@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "password123"
+                  }
+                },
+                "required": ["email", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login exitoso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Login exitoso"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "usuario": {
+                          "type": "object",
+                          "properties": {
+                            "id": {"type": "string"},
+                            "primer_nombre": {"type": "string"},
+                            "apellido": {"type": "string"},
+                            "email": {"type": "string"}
+                          }
+                        },
+                        "token": {"type": "string"},
+                        "token_type": {"type": "string", "example": "bearer"},
+                        "expires_in": {"type": "integer"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credenciales inválidas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean", "example": false},
+                    "message": {"type": "string", "example": "Credenciales inválidas"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Registrar usuario",
+        "description": "Registra un nuevo usuario en el sistema",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "primer_nombre": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Juan"
+                  },
+                  "apellido": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "Pérez"
+                  },
+                  "documento_identificacion": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "12345678"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "juan@example.com"
+                  },
+                  "telefono": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "example": "+1234567890"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 6,
+                    "example": "password123"
+                  },
+                  "password_confirmation": {
+                    "type": "string",
+                    "example": "password123"
+                  }
+                },
+                "required": ["primer_nombre", "apellido", "documento_identificacion", "email", "telefono", "password", "password_confirmation"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Usuario registrado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Registro exitoso"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "usuario": {"type": "object"},
+                        "token": {"type": "string"},
+                        "token_type": {"type": "string", "example": "bearer"},
+                        "expires_in": {"type": "integer"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error de validación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean", "example": false},
+                    "errors": {"type": "object"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Cerrar sesión",
+        "description": "Invalida el token JWT del usuario",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Sesión cerrada exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Sesión cerrada exitosamente"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/verify": {
+      "get": {
+        "tags": ["Autenticación"],
+        "summary": "Verificar token",
+        "description": "Verifica si un token JWT es válido",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Token válido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Token válido"},
+                    "data": {"type": "object"}
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido o expirado"
+          }
+        }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Renovar token",
+        "description": "Genera un nuevo token JWT",
+        "security": [{"bearerAuth": []}],
+        "responses": {
+          "200": {
+            "description": "Token renovado exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {"type": "boolean", "example": true},
+                    "message": {"type": "string", "example": "Token refrescado exitosamente"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": {"type": "string"},
+                        "token_type": {"type": "string", "example": "bearer"},
+                        "expires_in": {"type": "integer"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/usuarios": {
+      "get": {
+        "tags": ["Usuarios"],
+        "summary": "Listar todos los usuarios",
+        "responses": {
+          "200": {
+            "description": "Lista de usuarios obtenida exitosamente"
+          }
+        }
+      },
+      "post": {
+        "tags": ["Usuarios"],
+        "summary": "Crear nuevo usuario",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "primer_nombre": {"type": "string", "example": "Juan"},
+                  "apellido": {"type": "string", "example": "Pérez"},
+                  "documento_identificacion": {"type": "string", "example": "12345678"},
+                  "email": {"type": "string", "format": "email", "example": "juan@example.com"},
+                  "telefono": {"type": "string", "example": "+1234567890"},
+                  "password": {"type": "string", "minLength": 6, "example": "password123"}
+                },
+                "required": ["primer_nombre", "apellido", "documento_identificacion", "email", "telefono", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {"description": "Usuario creado exitosamente"},
+          "422": {"description": "Error de validación"}
+        }
+      }
+    },
+    "/usuarios/{id}": {
+      "get": {
+        "tags": ["Usuarios"],
+        "summary": "Obtener usuario por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Usuario encontrado"},
+          "404": {"description": "Usuario no encontrado"}
+        }
+      },
+      "put": {
+        "tags": ["Usuarios"],
+        "summary": "Actualizar usuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Usuario actualizado exitosamente"},
+          "404": {"description": "Usuario no encontrado"}
+        }
+      },
+      "delete": {
+        "tags": ["Usuarios"],
+        "summary": "Eliminar usuario",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Usuario eliminado exitosamente"},
+          "404": {"description": "Usuario no encontrado"}
+        }
+      }
+    },
+    "/wallets": {
+      "get": {
+        "tags": ["Billeteras"],
+        "summary": "Listar todas las billeteras",
+        "responses": {
+          "200": {"description": "Lista de billeteras obtenida exitosamente"}
+        }
+      },
+      "post": {
+        "tags": ["Billeteras"],
+        "summary": "Crear nueva billetera",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuario": {"type": "string", "example": "usuario_id_123"},
+                  "saldo": {"type": "number", "format": "decimal", "example": 100.50}
+                },
+                "required": ["usuario", "saldo"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {"description": "Billetera creada exitosamente"},
+          "422": {"description": "Error de validación"}
+        }
+      }
+    },
+    "/wallets/{id}": {
+      "get": {
+        "tags": ["Billeteras"],
+        "summary": "Obtener billetera por ID",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Billetera encontrada"},
+          "404": {"description": "Billetera no encontrada"}
+        }
+      },
+      "put": {
+        "tags": ["Billeteras"],
+        "summary": "Actualizar billetera",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Billetera actualizada exitosamente"},
+          "404": {"description": "Billetera no encontrada"}
+        }
+      },
+      "delete": {
+        "tags": ["Billeteras"],
+        "summary": "Eliminar billetera",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {"type": "string"}
+          }
+        ],
+        "responses": {
+          "200": {"description": "Billetera eliminada exitosamente"},
+          "404": {"description": "Billetera no encontrada"}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "Usuario": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "primer_nombre": {"type": "string"},
+          "apellido": {"type": "string"},
+          "documento_identificacion": {"type": "string"},
+          "email": {"type": "string", "format": "email"},
+          "telefono": {"type": "string"}
+        }
+      },
+      "Wallet": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "usuario": {"type": "string"},
+          "saldo": {"type": "number", "format": "decimal"}
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Autenticación",
+      "description": "Endpoints para autenticación JWT"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Gestión de usuarios del sistema"
+    },
+    {
+      "name": "Billeteras",
+      "description": "Gestión de billeteras digitales"
+    }
+  ]
+}

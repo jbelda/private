@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Models;
+
+use Jenssegers\Mongodb\Eloquent\Model;
+use Jenssegers\Mongodb\Relations\HasMany;
+use Tymon\JWTAuth\Contracts\JWTSubject;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+
+class Usuario extends Model implements JWTSubject
+{
+    protected $connection = 'mongodb';
+    protected $collection = 'usuarios';
+    public $timestamps = false;
+    
+    protected $fillable = [
+        'primer_nombre',
+        'apellido',
+        'documento_identificacion',
+        'email',
+        'telefono',
+        'password'
+    ];
+    
+    protected $hidden = [
+        'password'
+    ];
+    
+    protected $casts = [
+        'email' => 'string',
+        'telefono' => 'string'
+    ];
+
+    /**
+     * Get the password for the user.
+     */
+    public function getAuthPassword()
+    {
+        return $this->password;
+    }
+
+    /**
+     * Get the name of the unique identifier for the user.
+     */
+    public function getAuthIdentifierName()
+    {
+        return $this->getKeyName();
+    }
+
+    /**
+     * Get the unique identifier for the user.
+     */
+    public function getAuthIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Set the password attribute (mutator)
+     */
+    public function setPasswordAttribute($value)
+    {
+        $this->attributes['password'] = bcrypt($value);
+    }
+
+
+    /**
+     * Get the identifier that will be stored in the subject claim of the JWT.
+     *
+     * @return mixed
+     */
+    public function getJWTIdentifier()
+    {
+        return $this->getKey();
+    }
+
+    /**
+     * Return a key value array, containing any custom claims to be added to the JWT.
+     *
+     * @return array
+     */
+    public function getJWTCustomClaims()
+    {
+        return [];
+    }
+
+    /**
+     * Relación con wallets del usuario
+     */
+    public function wallets(): HasMany
+    {
+        return $this->hasMany(Wallet::class, 'usuario_id');
+    }
+
+    /**
+     * Obtener wallet principal del usuario
+     */
+    public function walletPrincipal()
+    {
+        return $this->wallets()->where('estado', 'activo')->first();
+    }
+}
