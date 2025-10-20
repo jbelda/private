@@ -124,13 +124,7 @@ class UsuarioController extends Controller
 
         $result = $this->usuarioService->pagar($request->monto);
 
-        if ($result['success']) {
-            // Crear la cookie con el monto
-            $cookie = cookie('pago_monto', $request->monto, 10); // 10 minutos
-            return response()->json($result, 200)->cookie($cookie);
-        }
-
-        return response()->json($result, 400);
+        return response()->json($result, $result['success'] ? 200 : 400);
     }
 
     /**
@@ -152,13 +146,7 @@ class UsuarioController extends Controller
 
         $result = $this->usuarioService->confirmarPago($request->codigo);
 
-        if ($result['success']) {
-            // Eliminar la cookie después del pago exitoso
-            $cookie = cookie()->forget('pago_monto');
-            return response()->json($result, 200)->cookie($cookie);
-        }
-
-        return response()->json($result, 400);
+        return response()->json($result, $result['success'] ? 200 : 400);
     }
 
     /**

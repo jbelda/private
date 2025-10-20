@@ -19,7 +19,10 @@ class Usuario extends Model implements Authenticatable, JWTSubject
         'documento_identificacion',
         'email',
         'telefono',
-        'password'
+        'password',
+        'codigo_confirmacion',
+        'monto_pendiente',
+        'fecha_codigo'
     ];
     
     protected $hidden = [

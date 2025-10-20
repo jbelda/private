@@ -420,7 +420,12 @@ class UsuarioService
             // Generar token de 6 dígitos
             $token = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
 
-            // El monto se guardará en cookie desde el controlador
+            // Guardar código y monto en la base de datos
+            $usuario->update([
+                'codigo_confirmacion' => $token,
+                'monto_pendiente' => $monto,
+                'fecha_codigo' => now()
+            ]);
 
             // Enviar token por correo al email registrado del usuario
             try {
@@ -434,12 +439,7 @@ class UsuarioService
                     'success' => true,
                     'message' => 'Token generado y enviado exitosamente',
                     'data' => [
-                        'token' => $token,
-                        'usuario' => [
-                            'id' => $usuario->id,
-                            'nombre' => $usuario->primer_nombre . ' ' . $usuario->apellido,
-                            'email' => $usuario->email
-                        ]
+                        'token' => $token
                     ]
                 ];
 
@@ -449,12 +449,7 @@ class UsuarioService
                     'success' => true,
                     'message' => 'Token generado exitosamente (Error al enviar correo)',
                     'data' => [
-                        'token' => $token,
-                        'usuario' => [
-                            'id' => $usuario->id,
-                            'nombre' => $usuario->primer_nombre . ' ' . $usuario->apellido,
-                            'email' => $usuario->email
-                        ]
+                        'token' => $token
                     ],
                     'warning' => 'El token fue generado pero no se pudo enviar por correo: ' . $mailException->getMessage()
                 ];
@@ -514,13 +509,31 @@ class UsuarioService
                 ];
             }
 
-            // Obtener el monto de la cookie
-            $monto = request()->cookie('pago_monto');
+            // Obtener el monto y código de la base de datos
+            $monto = $usuario->monto_pendiente;
+            $codigoGuardado = $usuario->codigo_confirmacion;
+            $fechaCodigo = $usuario->fecha_codigo;
             
-            if ($monto === null) {
+            if (!$monto || !$codigoGuardado) {
                 return [
                     'success' => false,
                     'message' => 'No hay un pago pendiente. Debe generar un token primero.'
+                ];
+            }
+            
+            // Verificar que el código coincida
+            if ($codigoGuardado !== $codigo) {
+                return [
+                    'success' => false,
+                    'message' => 'Código de confirmación incorrecto'
+                ];
+            }
+            
+            // Verificar que el código no haya expirado (10 minutos)
+            if ($fechaCodigo && now()->diffInMinutes($fechaCodigo) > 10) {
+                return [
+                    'success' => false,
+                    'message' => 'El código de confirmación ha expirado'
                 ];
             }
 
@@ -549,32 +562,16 @@ class UsuarioService
                 'monto' => -$monto // Monto negativo para indicar pago
             ]);
 
-            // La cookie se limpiará desde el controlador
+            // Limpiar los datos de confirmación
+            $usuario->update([
+                'codigo_confirmacion' => null,
+                'monto_pendiente' => null,
+                'fecha_codigo' => null
+            ]);
 
             return [
                 'success' => true,
-                'message' => 'Pago confirmado exitosamente',
-                'data' => [
-                    'usuario' => [
-                        'id' => $usuario->id,
-                        'nombre' => $usuario->primer_nombre . ' ' . $usuario->apellido,
-                        'documento' => $usuario->documento_identificacion,
-                        'telefono' => $usuario->telefono
-                    ],
-                    'wallet' => [
-                        'id' => $wallet->id,
-                        'saldo_anterior' => $saldoAnterior,
-                        'monto_pagado' => $monto,
-                        'saldo_actual' => $wallet->saldo,
-                        'moneda' => $wallet->moneda
-                    ],
-                    'transaccion' => [
-                        'id' => $recarga->id,
-                        'tipo' => 'pago',
-                        'monto' => $monto,
-                        'codigo_verificacion' => $codigo
-                    ]
-                ]
+                'message' => 'Pago confirmado exitosamente'
             ];
 
         } catch (\Exception $e) {

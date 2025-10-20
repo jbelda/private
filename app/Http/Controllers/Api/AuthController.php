@@ -10,12 +10,12 @@ use Illuminate\Http\JsonResponse;
 class AuthController extends Controller
 {
     protected $authService;
-    
+
     public function __construct(AuthService $authService)
     {
         $this->authService = $authService;
     }
-    
+
     /**
      * Login de usuario
      *
@@ -28,16 +28,16 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required|string'
         ]);
-        
+
         $result = $this->authService->login(
             $request->email,
             $request->password
         );
-        
+
         $statusCode = $result['success'] ? 200 : 401;
         return response()->json($result, $statusCode);
     }
-    
+
     /**
      * Registro de usuario
      *
@@ -54,13 +54,16 @@ class AuthController extends Controller
             'telefono' => 'required|string|max:20',
             'password' => 'required|string|min:6'
         ]);
-        
+
         $result = $this->authService->register($request->all());
-        
+
         $statusCode = $result['success'] ? 201 : 400;
         return response()->json($result, $statusCode);
     }
-    
+
+
+
+
     /**
      * Logout de usuario
      *
@@ -69,12 +72,12 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        $token = $request->bearerToken() ?? $request->input('token');
+        $token = $request->bearerToken();
         
         if (!$token) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token requerido'
+                'message' => 'Token requerido en el header Authorization'
             ], 400);
         }
         
@@ -83,7 +86,7 @@ class AuthController extends Controller
         $statusCode = $result['success'] ? 200 : 400;
         return response()->json($result, $statusCode);
     }
-    
+
     /**
      * Verificar token
      *
@@ -92,21 +95,21 @@ class AuthController extends Controller
      */
     public function verify(Request $request): JsonResponse
     {
-        $token = $request->bearerToken() ?? $request->input('token');
-        
+        $token = $request->bearerToken();
+
         if (!$token) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token requerido'
+                'message' => 'Token requerido en el header Authorization'
             ], 400);
         }
-        
+
         $result = $this->authService->verifyToken($token);
-        
+
         $statusCode = $result['success'] ? 200 : 401;
         return response()->json($result, $statusCode);
     }
-    
+
     /**
      * Refrescar token
      *
@@ -115,17 +118,17 @@ class AuthController extends Controller
      */
     public function refresh(Request $request): JsonResponse
     {
-        $token = $request->bearerToken() ?? $request->input('token');
-        
+        $token = $request->bearerToken();
+
         if (!$token) {
             return response()->json([
                 'success' => false,
-                'message' => 'Token requerido'
+                'message' => 'Token requerido en el header Authorization'
             ], 400);
         }
-        
+
         $result = $this->authService->refreshToken($token);
-        
+
         $statusCode = $result['success'] ? 200 : 401;
         return response()->json($result, $statusCode);
     }
